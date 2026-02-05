@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advisor Dashboard</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 70%;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        #refreshBtn {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Advisor Dashboard - Students at Risk</h2>
+
+    <button id="refreshBtn" onclick="loadRiskStudents()">Refresh List</button>
+
+    <table id="riskTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Risk Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Filled dynamically -->
+        </tbody>
+    </table>
+
+    <script>
+        async function loadRiskStudents() {
+            try {
+                const res = await fetch("/advisor/at_risk_students");
+                const students = await res.json();
+                const tbody = document.querySelector("#riskTable tbody");
+                tbody.innerHTML = ""; // clear previous
+
+                if(students.length === 0) {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td colspan="4">No students at risk</td>`;
+                    tbody.appendChild(tr);
+                    return;
+                }
+
+                students.forEach(s => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${s.id}</td>
+                        <td>${s.name}</td>
+                        <td>${s.email}</td>
+                        <td>${s.risk_score}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error("Error fetching students:", err);
+            }
+        }
+
+        setInterval(loadRiskStudents, 30000);
+
+        // Load on page open
+        loadRiskStudents();
+    </script>
+</body>
+</html>

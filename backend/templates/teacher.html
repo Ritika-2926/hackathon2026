@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard</title>
+</head>
+<body>
+    <h2>Teacher Dashboard</h2>
+
+    <h3>Add New Student</h3>
+    <input type="text" id="stuName" placeholder="Name">
+    <input type="email" id="stuEmail" placeholder="Email">
+    <input type="password" id="stuPwd" placeholder="Password">
+    <button onclick="addStudent()">Add Student</button>
+
+    <h3>Select Student</h3>
+    <select id="studentDropdown" onchange="loadStudentDetails()"></select>
+
+    <h3>Attendance for Selected Student</h3>
+    <input type="date" id="attDate" value="2026-02-04">
+    <select id="attStatus">
+        <option>Present</option>
+        <option>Absent</option>
+    </select>
+    <button onclick="saveAttendance()">Mark Attendance</button>
+
+    <h3>Add Assignment</h3>
+    <input type="text" id="assignTitle" placeholder="Assignment Title">
+    <input type="number" id="assignMarks" placeholder="Marks">
+    <button onclick="saveAssignment()">Add Assignment</button>
+
+    <h3>Student Details</h3>
+    <pre id="studentDetails"></pre>
+
+    <script>
+    async function addStudent() {
+        let name = document.getElementById("stuName").value;
+        let email = document.getElementById("stuEmail").value;
+        let password = document.getElementById("stuPwd").value;
+
+        let res = await fetch("/add_student", {
+            method:"POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({name, email, password})
+        });
+        let d = await res.json();
+        alert(d.message || d.error);
+        loadStudents();  // reload dropdown
+    }
+
+    async function loadStudents() {
+        let res = await fetch("/students");
+        let students = await res.json();
+        let dropdown = document.getElementById("studentDropdown");
+        dropdown.innerHTML = "";  // clear
+        students.forEach(s => {
+            let opt = document.createElement("option");
+            opt.value = s.id;
+            opt.innerText = s.name + " (" + s.email + ")";
+            dropdown.appendChild(opt);
+        });
+        if(students.length>0) loadStudentDetails();
+    }
+
+    async function loadStudentDetails() {
+        let id = document.getElementById("studentDropdown").value;
+        let res = await fetch("/student/"+id);
+        let d = await res.json();
+        document.getElementById("studentDetails").innerText =
+            JSON.stringify(d, null, 2);
+    }
+
+    async function saveAttendance() {
+        let id = document.getElementById("studentDropdown").value;
+        let date = document.getElementById("attDate").value;
+        let status = document.getElementById("attStatus").value;
+
+        await fetch("/attendance", {
+            method:"POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({student_id:id, date:date, status:status})
+        });
+        loadStudentDetails();
+    }
+
+    async function saveAssignment() {
+        let id = document.getElementById("studentDropdown").value;
+        let title = document.getElementById("assignTitle").value;
+        let marks = document.getElementById("assignMarks").value;
+
+        await fetch("/assignment", {
+            method:"POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({student_id:id, title:title, marks:marks})
+        });
+        loadStudentDetails();
+    }
+
+    loadStudents();  // load on page open
+    </script>
+</body>
+</html>

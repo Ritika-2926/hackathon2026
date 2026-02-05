@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+</head>
+<body>
+    <h2>Welcome Student</h2>
+
+    <h3>Your Details</h3>
+    <div id="details"></div>
+
+    <script>
+    async function loadDetails() {
+        // Assuming backend provides /my_details for logged-in student
+        let res = await fetch("/my_details");
+        let d = await res.json();
+        document.getElementById("details").innerText =
+            JSON.stringify(d, null, 2);
+    }
+
+    loadDetails();
+    </script>
+</body>
+</html>
